@@ -31,6 +31,7 @@ O programa **apoia a leitura e não substitui o diagnóstico**. Todas as radiogr
 - [O programa](#o-programa)
 - [Resultados da pesquisa](#resultados-da-pesquisa)
 - [Como funciona](#como-funciona)
+- [Estado atual e próximos passos](#estado-atual-e-próximos-passos)
 - [Para quem mantém o código](#para-quem-mantém-o-código)
 - [Dados, privacidade e ética](#dados-privacidade-e-ética)
 - [Licença e créditos](#licença-e-créditos)
@@ -105,7 +106,7 @@ menos 20% dela.
 
 - A **U-Net v2**, usada no programa, encontrou **31 das 45 lesões sem nenhum falso positivo** e 34 com até
   0,5 falso positivo por imagem.
-- **13 das 45 lesões não foram encontradas por nenhum modelo**: são pequenas e, na maioria, maxilares. Os
+- **12 das 45 lesões não foram encontradas por nenhum modelo**: são pequenas e, na maioria, maxilares. Os
   testes indicam que o limite é a falta desse tipo de lesão nos dados de treino, não a arquitetura nem a
   resolução, e é por isso que as lesões desenhadas na revisão são o dado mais valioso.
 - **Avaliação do manuscrito (mais rigorosa):** cada lesão prevista pareada a no máximo uma marcada (algoritmo
@@ -153,6 +154,18 @@ O treino foi feito em Python (PyTorch, Google Colab, só dados públicos). O pro
 1 a 3 em C++ com ONNX Runtime e reproduz o Python **lesão a lesão** nas 20 panorâmicas: as mesmas 31 de 45,
 0 falso positivo, correlação das probabilidades ≥ 0,998
 ([`docs/EQUIVALENCIA_CPP.md`](docs/EQUIVALENCIA_CPP.md)).
+
+## Estado atual e próximos passos
+
+| Item | Estado |
+|---|---|
+| Detector de lesões (U-Net v2) no programa | pronto, validado nas 20 panorâmicas (31/45) |
+| Numeração dos dentes, contorno do dente e zoom | pesquisa (`scripts/`), fora do programa por licença (YOLO AGPL, DENTEX não comercial) |
+| Separação de lesões vizinhas (*watershed*) no programa | usada no manuscrito; ainda não portada para o motor C++ |
+| Versão no navegador (sem enviar imagens) | em estudo |
+
+O que mais melhora o modelo agora são **dados locais**: revisar a amostra aleatória de 60 imagens, auditar as 14
+lesões perdidas e marcar no programa (tecla **M**) lesões pequenas e maxilares, que a rede ainda não aprendeu.
 
 ## Para quem mantém o código
 
