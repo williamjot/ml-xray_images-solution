@@ -101,12 +101,20 @@ menos 20% dela.
 | **U-Net v2 (2.000 px, perda de Tversky)** | **76%** | **69%** (IC 95% 54–80%) | **100%** | **0** | 0,58 |
 | U-Net v2 + ajuste fino local | 71% | 67% | 97% | 0,1 | 0,62 |
 | Duas etapas (ápices do DENTEX + recortes) | 64% | 64% | 76% | 0,5 | 0,53 |
+| U-Net v3 (2.000 px + negativos do DENTEX) | 42% | 42% | 100% | 0 | 0,51 |
 
 - A **U-Net v2**, usada no programa, encontrou **31 das 45 lesões sem nenhum falso positivo** e 34 com até
   0,5 falso positivo por imagem.
 - **13 das 45 lesões não foram encontradas por nenhum modelo**: são pequenas e, na maioria, maxilares. Os
   testes indicam que o limite é a falta desse tipo de lesão nos dados de treino, não a arquitetura nem a
   resolução, e é por isso que as lesões desenhadas na revisão são o dado mais valioso.
+- **Avaliação do manuscrito (mais rigorosa):** cada lesão prevista pareada a no máximo uma marcada (algoritmo
+  húngaro, IoU ≥ 0,20) e lesões vizinhas separadas por *watershed*. No limiar 0,50, fixado antes da avaliação,
+  a U-Net v2 encontrou **31/45 (69%; IC 95% 54–80%)**, com **2 falsos positivos** em 20 imagens (precisão 94%,
+  F1 0,79, Dice 0,58). Encontra 17 de 18 lesões com ≥ 40 px de diâmetro e 8 de 17 com < 25 px; 12/20 na
+  maxila e 19/25 na mandíbula (`scripts/estatisticas_manuscrito.py`).
+- A **v3**, treinada com panorâmicas sem lesão do DENTEX como negativos, ficou conservadora demais nas
+  imagens locais; a v2 continua sendo o modelo final.
 - Aplicada às 422 panorâmicas do acervo, a U-Net v2 marcou 807 lesões em 407 imagens. A precisão nesse
   acervo é o que a revisão da amostra aleatória vai medir.
 
@@ -123,6 +131,23 @@ menos 20% dela.
    candidata, e a região dela é o que passa de metade do pico. No limiar de operação (0,5) ficam as lesões.
 4. **Revisão:** cada detecção vira um contorno numerado na tela Revisão; as decisões e as lesões desenhadas
    ficam no banco, e as métricas se atualizam.
+
+### Em que dente está a lesão (pesquisa, ainda fora do programa)
+
+1. **Numeração:** dois detectores YOLO treinados no DENTEX (pesos públicos do repositório
+   [abdubakr77/dental-xray-ai](https://github.com/abdubakr77/dental-xray-ai), MIT) acham os quatro quadrantes e,
+   dentro de cada um, os dentes; o número FDI é 10 × quadrante + posição. Quadrantes reconhecidos em 19 das
+   20 panorâmicas (`scripts/numerar_dentes.py`).
+2. **Atribuição:** cada lesão vai para o dente cuja caixa ela mais cobre, entre os dentes em que ela está na
+   metade apical (acima do centro nos superiores, abaixo nos inferiores); sem dente compatível, fica marcada
+   para conferir. 38 das 45 lesões marcadas receberam dente compatível.
+3. **Contorno do dente e zoom:** uma U-Net com codificador ResNet18, treinada nos contornos de 10.241 dentes do
+   DENTEX (Dice 0,91 em 1.427 dentes de validação), contorna o dente da lesão, e cada achado é mostrado
+   ampliado com a lesão, o dente e o número (`scripts/treino_segm_dente.py`, `scripts/zoom_lesoes.py`).
+
+Os pesos ficam em `Modelos/dentes_yolo/` (fora do git; origem e licenças em
+[`Modelos/dentes_yolo/LEIAME.md`](Modelos/dentes_yolo/LEIAME.md)). Os detectores rodam com o pacote
+Ultralytics (AGPL-3.0) e foram treinados no DENTEX (não comercial): por isso ainda não entram no programa.
 
 O treino foi feito em Python (PyTorch, Google Colab, só dados públicos). O programa reimplementa as etapas
 1 a 3 em C++ com ONNX Runtime e reproduz o Python **lesão a lesão** nas 20 panorâmicas: as mesmas 31 de 45,
@@ -216,8 +241,11 @@ python -m pip install -r scripts/requirements.txt
 | Marcações do PDF → máscaras | `extrair_pdf.py` |
 | Random Forest (linha de base) | `treinar.py` |
 | U-Net v1 e v2, duas etapas, classificador por dente | `treino_unet.py`, `treino_duas_etapas.py`, `treino_dentes.py`, via os notebooks de `colab/` |
+| U-Net v3 (negativos do DENTEX) | `treino_unet_v3.py`, via `colab/Treino_UNet_v3_Lesoes.ipynb` |
 | Avaliação nas 20 panorâmicas | `avaliar_unet.py`, `avaliar_duas_etapas.py`, `avaliar_dentes.py`, `comparar.py` |
-| Figuras | `exportar_figuras.py` → `figuras_R/*.R`; `figuras_radiografias.py` |
+| Avaliação 1-para-1 e números do manuscrito | `avaliacao_rigorosa.py`, `experimentos_unet.py`, `estatisticas_manuscrito.py` |
+| Numeração dos dentes, contorno do dente e zoom | `numerar_dentes.py`, `treino_segm_dente.py`, `zoom_lesoes.py` |
+| Figuras | `exportar_figuras.py` → `figuras_R/*.R`; `figuras_radiografias.py`, `figuras_manuscrito.py`, `figuras_apresentacao.py`, `gerar_figuras_professor.py` |
 
 Os notebooks do Colab são gerados pelos `gerar_notebook*.py`, que embutem o código de `scripts/`: o treino na
 nuvem usa exatamente o mesmo código. Os conjuntos públicos estão descritos em [`Externos/LEIAME.md`](Externos/LEIAME.md).

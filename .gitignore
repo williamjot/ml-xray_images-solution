@@ -12,6 +12,9 @@ Revisao/negativos/
 Revisao/conferencia/
 Revisao/lesoes_perdidas/
 
+# Apresentações e manuscrito: contêm radiografias de pacientes
+Apresentacao/
+
 # Resultados: máscaras, sobreposições e mapas de probabilidade são de pacientes.
 # Ficam só o resumo da comparação e os gráficos agregados (sem radiografias).
 Resultados/*
