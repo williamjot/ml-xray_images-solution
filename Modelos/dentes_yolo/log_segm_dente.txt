@@ -1,0 +1,47 @@
+preparando validação
+  50/50 imagens, 1427 dentes
+preparando treino
+  50/360 imagens, 1426 dentes
+  100/360 imagens, 2863 dentes
+  150/360 imagens, 4273 dentes
+  200/360 imagens, 5690 dentes
+  250/360 imagens, 7100 dentes
+  300/360 imagens, 8552 dentes
+  350/360 imagens, 9969 dentes
+treino 10241 dentes (360 imagens), validação 1427 (50) em 64s
+it 50/1500 perda 0.757 (3.61s/it)
+it 100/1500 perda 0.594 (3.49s/it)
+it 150/1500 perda 0.485 (3.35s/it)
+it 200/1500 perda 0.501 (3.30s/it)
+it 250/1500 perda 0.534 (3.26s/it)
+it 300/1500 perda 0.404 (3.23s/it)
+== validação it 300: Dice por dente 0.889
+it 350/1500 perda 0.412 (3.60s/it)
+it 400/1500 perda 0.425 (3.76s/it)
+it 450/1500 perda 0.451 (3.85s/it)
+it 500/1500 perda 0.396 (3.90s/it)
+it 550/1500 perda 0.383 (3.95s/it)
+it 600/1500 perda 0.389 (3.94s/it)
+== validação it 600: Dice por dente 0.903
+it 650/1500 perda 0.330 (4.05s/it)
+it 700/1500 perda 0.397 (4.04s/it)
+it 750/1500 perda 0.347 (4.00s/it)
+it 800/1500 perda 0.374 (3.97s/it)
+it 850/1500 perda 0.352 (3.95s/it)
+it 900/1500 perda 0.336 (3.91s/it)
+== validação it 900: Dice por dente 0.909
+it 950/1500 perda 0.365 (3.98s/it)
+it 1000/1500 perda 0.411 (3.95s/it)
+it 1050/1500 perda 0.302 (3.91s/it)
+it 1100/1500 perda 0.344 (3.88s/it)
+it 1150/1500 perda 0.311 (3.85s/it)
+it 1200/1500 perda 0.253 (3.83s/it)
+== validação it 1200: Dice por dente 0.909
+it 1250/1500 perda 0.280 (3.86s/it)
+it 1300/1500 perda 0.338 (3.84s/it)
+it 1350/1500 perda 0.327 (3.87s/it)
+it 1400/1500 perda 0.299 (3.85s/it)
+it 1450/1500 perda 0.341 (3.87s/it)
+it 1500/1500 perda 0.299 (3.87s/it)
+== validação it 1500: Dice por dente 0.910
+Fim. Melhor Dice 0.910
