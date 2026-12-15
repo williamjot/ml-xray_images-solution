@@ -8,7 +8,7 @@
 
 Rede neural treinada só com dados públicos · programa para Windows que roda sem internet · validação lesão a lesão
 
-[![Testes](https://github.com/williamjot/ML-ODONTO/actions/workflows/cpp.yml/badge.svg)](https://github.com/williamjot/ML-ODONTO/actions/workflows/cpp.yml)
+[![Testes](https://github.com/williamjot/ml-xray_images-solution/actions/workflows/cpp.yml/badge.svg)](https://github.com/williamjot/ml-xray_images-solution/actions/workflows/cpp.yml)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
 ![C++20 · Qt 6](https://img.shields.io/badge/C%2B%2B20%20%C2%B7%20Qt%206-41CD52?logo=qt&logoColor=white)
 ![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-1.31-005CED?logo=onnx&logoColor=white)
@@ -41,9 +41,9 @@ O programa **apoia a leitura e não substitui o diagnóstico**. Todas as radiogr
 
 **Requisitos:** Windows 10 ou 11 (64 bits) e 8 GB de memória. Não é preciso instalar R, Python nem nada além.
 
-1. **Baixe o programa:** [**ML_ODONTO_Windows.zip**](https://github.com/williamjot/ML-ODONTO/releases/latest/download/ML_ODONTO_Windows.zip)
+1. **Baixe o programa:** [**ML_ODONTO_Windows.zip**](https://github.com/williamjot/ml-xray_images-solution/releases/latest/download/ML_ODONTO_Windows.zip)
    (cerca de 115 MB, com o programa e o modelo). As versões anteriores e as notas de cada uma ficam em
-   [Releases](https://github.com/williamjot/ML-ODONTO/releases).
+   [Releases](https://github.com/williamjot/ml-xray_images-solution/releases).
 2. **Extraia o arquivo:** clique com o botão direito no zip › *Extrair tudo…* e escolha, por exemplo, `C:\`.
    Fica uma pasta `ML ODONTO`. Não rode o programa de dentro do zip.
 3. **Dê dois cliques em `ML ODONTO.exe`**, dentro da pasta. Na primeira vez, o Windows pode mostrar *“O Windows protegeu o
@@ -192,7 +192,7 @@ veja [`software/odontolesao/inst/modelos/LEIAME.md`](software/odontolesao/inst/m
 `software/odontolesao/inst/modelos/`. Não precisa de Visual Studio.
 
 ```bash
-git clone https://github.com/williamjot/ML-ODONTO.git
+git clone https://github.com/williamjot/ml-xray_images-solution.git
 cd ML-ODONTO
 python -m pip install aqtinstall cmake ninja onnx onnxruntime torch safetensors
 python cpp/tools/build_desktop.py
@@ -205,7 +205,7 @@ Opções do programa, úteis para testes: `--dados <pasta>`,
 
 ### Publicar uma versão para a equipe
 
-A equipe baixa o programa pela [Release](https://github.com/williamjot/ML-ODONTO/releases) mais recente, sempre
+A equipe baixa o programa pela [Release](https://github.com/williamjot/ml-xray_images-solution/releases) mais recente, sempre
 pelo arquivo `ML_ODONTO_Windows.zip` (o nome fixo mantém o link do README válido). Para publicar uma versão:
 
 ```bash
