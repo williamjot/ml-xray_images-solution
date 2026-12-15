@@ -10,4 +10,5 @@ Cada paciente é avaliado por um modelo que não o viu no treino. Lesão achada 
 | U-Net + ajuste fino nas nossas (val. cruzada) | 69% | 69% | 69% | 69% | 0.80 | 67% | 100% | 0.0 | 0.60 | 0.6 |
 | U-Net v2 (2000 px + Tversky, só Hanói) | 76% | 76% | 76% | 76% | 0.82 | 69% | 100% | 0.0 | 0.58 | 0.5 |
 | U-Net v2 + ajuste fino nas nossas (val. cruzada) | 71% | 76% | 76% | 76% | 0.79 | 67% | 97% | 0.1 | 0.62 | 0.95 |
+| U-Net v3 (2000 px + focal Tversky + negativos DENTEX, só Hanói) | 42% | 42% | 42% | 42% | 0.59 | 42% | 100% | 0.0 | 0.51 | 0.05 |
 | Duas etapas: ápice (DENTEX) + recorte (Hanói) | 64% | 67% | 69% | 69% | 0.70 | 64% | 76% | 0.5 | 0.53 | 0.95 |

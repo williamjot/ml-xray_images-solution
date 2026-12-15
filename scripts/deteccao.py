@@ -43,11 +43,19 @@ def mascara(deteccoes, limiar, forma):
     return m
 
 
-def froc(deteccoes_por_img, verdades, limiares=np.round(np.arange(0.05, 0.96, 0.025), 3)):
+LIMIARES_PADRAO = np.round(np.arange(0.05, 0.96, 0.025), 3)
+LIMIARES_ESTENDIDOS = np.round(
+    np.concatenate([np.arange(0.05, 0.96, 0.025), [0.96, 0.97, 0.98, 0.99, 0.995]]),
+    3,
+)
+
+
+def froc(deteccoes_por_img, verdades, limiares=LIMIARES_PADRAO, avaliador=None):
     """Para cada limiar de confiança: sensibilidade, falsos por imagem, precisão, Dice."""
+    avaliador = avaliador or c.avaliar
     linhas = []
     for t in limiares:
-        r = c.resumir([c.avaliar(mascara(d, t, v.shape), v) for d, v in zip(deteccoes_por_img, verdades)])
+        r = c.resumir([avaliador(mascara(d, t, v.shape), v) for d, v in zip(deteccoes_por_img, verdades)])
         r["limiar"] = float(t)
         r["f1"] = 2 * r["sensibilidade"] * r["precisao"] / max(r["sensibilidade"] + r["precisao"], 1e-9)
         linhas.append(r)

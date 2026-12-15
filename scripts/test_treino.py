@@ -25,6 +25,7 @@ if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
 import ajuste_fino_unet
+import avaliacao_rigorosa as ar
 import comum as c
 import dentes as dn
 import deteccao as dt
@@ -33,6 +34,7 @@ import treinar
 import treino_dentes
 import treino_duas_etapas
 import treino_unet
+import treino_unet_v3
 import unet
 
 
@@ -45,7 +47,7 @@ def test_sintaxe_todos_scripts():
 
 def test_notebooks_colab_sincronizados():
     nbs = sorted((RAIZ / "colab").glob("*.ipynb"))
-    assert len(nbs) == 4
+    assert len(nbs) == 5
     for nb_path in nbs:
         nb = json.loads(nb_path.read_text(encoding="utf-8"))
         for cell in nb["cells"]:
@@ -182,6 +184,93 @@ def test_rf_pipeline_sintetico():
     clf = treinar.treinar(X, y)
     p = c.prever_probabilidade(clf, img, lote=5000)
     assert p.shape == img.shape and p.dtype == np.float32
+
+
+def test_avaliacao_1para1_sem_inflacao_m_para_n():
+    # 1 previsão grande cobrindo 2 GTs adjacentes: deve contar apenas 1 TP (não 2)
+    gt = np.zeros((100, 100), dtype=bool)
+    gt[20:40, 20:40] = True
+    gt[20:40, 44:64] = True
+    pred_um = np.zeros((100, 100), dtype=bool)
+    pred_um[20:40, 20:64] = True
+    r_leg = c.avaliar(pred_um, gt)
+    r_11 = ar.avaliar_1para1(pred_um, gt, criterio="iou", limiar_sobre=0.20)
+    assert r_leg["lesoes_achadas"] == 2
+    assert r_11["lesoes_achadas"] == 1 and r_11["previstas_corretas"] == 1
+
+    # 2 previsões dentro da mesma GT: deve gerar 1 TP + 1 FP (não 2 TPs)
+    gt2 = np.zeros((100, 100), dtype=bool)
+    gt2[20:60, 20:60] = True
+    pred_dois = np.zeros((100, 100), dtype=bool)
+    pred_dois[22:36, 22:36] = True
+    pred_dois[42:56, 42:56] = True
+    r2_11 = ar.avaliar_1para1(pred_dois, gt2, criterio="pred_cov", limiar_sobre=0.20)
+    assert r2_11["lesoes_achadas"] == 1 and r2_11["previstas"] == 2 and r2_11["previstas_corretas"] == 1
+
+
+def test_grade_estendida_lopo_bootstrap_e_calibracao():
+    assert float(dt.LIMIARES_ESTENDIDOS[-1]) == 0.995
+    assert len(dt.LIMIARES_ESTENDIDOS) > len(dt.LIMIARES_PADRAO)
+
+    # 4 pacientes sintéticos com 1 lesão cada
+    verdades, dets = [], []
+    for k in range(4):
+        gt = np.zeros((100, 100), dtype=bool)
+        gt[30:50, 30:50] = True
+        prob = np.zeros((100, 100), dtype=np.float32)
+        prob[30:50, 30:50] = 0.98
+        if k == 0:
+            prob[75:85, 75:85] = 0.25  # FP de baixa confiança
+        verdades.append(gt)
+        dets.append(dt.detectar(prob, dt.RAIO_REGIAO_UNET))
+
+    linhas_lopo, lims = ar.avaliar_lopo_limiar(dets, verdades, dt.LIMIARES_ESTENDIDOS, ar.criar_avaliador("iou_020"))
+    assert len(linhas_lopo) == 4 and len(lims) == 4
+    ponto, ics = ar.bootstrap_cluster_pacientes(linhas_lopo, n_boot=200, semente=0)
+    assert 0.0 <= ics["sensibilidade"][0] <= ponto["sensibilidade"] <= ics["sensibilidade"][1] <= 1.0
+
+    # Calibração e temperature scaling sintéticos
+    pac = np.array([0, 0, 1, 1, 2, 2, 3, 3])
+    p = np.array([0.99, 0.95, 0.99, 0.90, 0.98, 0.20, 0.99, 0.10])
+    y = np.array([1, 0, 1, 0, 1, 0, 1, 0])
+    cal = ar.temperature_scaling_lopo(pac, p, y)
+    assert np.isfinite(cal["antes"]["ece"]) and np.isfinite(cal["depois_lopo"]["ece"])
+    assert cal["depois_lopo"]["nll"] <= cal["antes"]["nll"] + 0.5
+
+
+def test_treino_unet_v3_perda_recortes_e_validacao():
+    # Perda v3 deve ser finita em lote só de ignorados e em lote 100% negativo
+    logits = torch.zeros((2, 1, 32, 32), dtype=torch.float32)
+    l_ign = treino_unet_v3.perda_v3(logits, torch.full((2, 32, 32), treino_unet_v3.IGNORAR, dtype=torch.long))
+    l_neg = treino_unet_v3.perda_v3(logits, torch.zeros((2, 32, 32), dtype=torch.long))
+    assert torch.isfinite(l_ign) and torch.isfinite(l_neg)
+
+    # RecortesV3 com 1 imagem positiva + 1 controle negativo + validação dupla
+    with tempfile.TemporaryDirectory(prefix="lesões_v3_") as td:
+        p = Path(td)
+        p_pos, p_neg = p / "pos", p / "neg"
+        p_pos.mkdir(); p_neg.mkdir()
+        rng = np.random.default_rng(0)
+        img_pos = rng.integers(0, 255, (600, 900), dtype=np.uint8)
+        rot_pos = np.zeros((600, 900), dtype=np.uint8)
+        rot_pos[200:230, 300:330] = 1
+        c.salvar_imagem(p_pos / "h1_img.png", img_pos)
+        c.salvar_imagem(p_pos / "h1_rot.png", rot_pos)
+        (p_pos / "h1_meta.json").write_text(json.dumps([dict(x=315.0, y=215.0, area=900)]), encoding="utf-8")
+
+        img_neg = rng.integers(0, 255, (600, 900), dtype=np.uint8)
+        c.salvar_imagem(p_neg / "neg_n1_img.png", img_neg)
+
+        ds = treino_unet_v3.RecortesV3(["h1"], p_pos, ["n1.png"], p_neg, n_amostras=6, p_negativo=0.5, semente=0)
+        x, y = ds[0]
+        assert x.shape == (1, *treino_unet_v3.RECORTE) and y.shape == treino_unet_v3.RECORTE
+
+        m = unet.UNetResNet34(pre_treinada=False)
+        out = m(x[None])
+        assert torch.isfinite(treino_unet_v3.perda_v3(out, y[None]))
+
+        v = treino_unet_v3.validar_v3(m, ["h1"], p_pos, ["n1.png"], p_neg)
+        assert 0.0 <= v["dice"] <= 1.0 and 0.0 <= v["especificidade_neg"] <= 1.0
 
 
 if __name__ == "__main__":

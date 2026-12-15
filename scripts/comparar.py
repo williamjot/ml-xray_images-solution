@@ -18,7 +18,8 @@ VARIANTES = [  # (arquivo, descrição, raio da região)
     ("UNET_FT", "U-Net + ajuste fino nas nossas (val. cruzada)", dt.RAIO_REGIAO_UNET),
     ("UNET_V2", "U-Net v2 (2000 px + Tversky, só Hanói)", dt.RAIO_REGIAO_UNET),
     ("UNET_V2_FT", "U-Net v2 + ajuste fino nas nossas (val. cruzada)", dt.RAIO_REGIAO_UNET),
-    ("DUAS", "Duas etapas: ápice (DENTEX) + recorte (Hanói)", dt.RAIO_REGIAO_UNET),
+    ("UNET_V3", "U-Net v3 (2000 px + focal Tversky + negativos DENTEX, só Hanói)", dt.RAIO_REGIAO_UNET),
+    ("DUAS","Duas etapas: ápice (DENTEX) + recorte (Hanói)", dt.RAIO_REGIAO_UNET),
 ]
 FP_REF = (0.5, 1, 2, 4)
 
